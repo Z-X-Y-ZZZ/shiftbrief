@@ -1,0 +1,24 @@
+{
+  "schema": "shiftbrief/v1",
+  "title": "Harbor pump handoff",
+  "outgoing": "Night / BLUE",
+  "situation": "BLUE: isolated pump A",
+  "watch": "Watch blue pressure gauge",
+  "health": "investigating",
+  "timeline": [
+    {
+      "at": "2025-07-06T02:00Z",
+      "label": "BLUE: isolated pump A",
+      "note": "Night witness ONLY"
+    }
+  ],
+  "followups": [
+    {
+      "task": "BLUE: check intake valve",
+      "owner": "Night operator",
+      "priority": "normal",
+      "status": "open",
+      "due": ""
+    }
+  ]
+}

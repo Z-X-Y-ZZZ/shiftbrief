@@ -1,0 +1,24 @@
+{
+  "schema": "shiftbrief/v1",
+  "title": "Harbor pump handoff",
+  "outgoing": "Morning / ORANGE",
+  "situation": "ORANGE: pump B in service",
+  "watch": "Watch orange pressure gauge",
+  "health": "monitoring",
+  "timeline": [
+    {
+      "at": "2025-07-06T07:30Z",
+      "label": "ORANGE: pump B reopened",
+      "note": "ORANGE draft not yet on disk"
+    }
+  ],
+  "followups": [
+    {
+      "task": "ORANGE: review the bypass",
+      "owner": "Morning operator",
+      "priority": "normal",
+      "status": "open",
+      "due": ""
+    }
+  ]
+}
