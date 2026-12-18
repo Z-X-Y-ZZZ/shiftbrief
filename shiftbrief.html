@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="color-scheme" content="light">
+  <title>ShiftBrief · Offline handoff board</title>
+  <style>:root{--ink:#172e31;--sub:#465d60;--wash:#f2f6f4;--paper:#fff;--edge:#ccd9d5;--accent:#0f5852;--light:#d9efe8;--warm:#fff1d4;--amber:#694411;--shadow:0 10px 34px rgba(22,53,49,.07)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.52 system-ui, sans-serif}
+.container{width:min(1160px,calc(100% - 48px));margin-inline:auto}
+.top{background:#123d3b;color:#fff;border-bottom:4px solid #efbe68}
+.banner,.panel-head,.intro,.top-actions,.export-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.banner{min-height:63px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:.02em}
+.mark{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#f3c474;color:#172e31}
+.badge{font-size:.82rem;color:#d2e7e4}
+.intro{align-items:end;padding-top:38px}
+.eyebrow{margin:0 0 4px;color:var(--accent);font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+h1,h2,p{margin-top:0}
+h1{margin-bottom:8px;line-height:1.08;font-size:clamp(2.1rem,5vw,3.3rem);letter-spacing:-.045em}
+h2{margin-bottom:0;font-size:1.4rem;letter-spacing:-.025em;line-height:1.2}
+.lead{max-width:57ch;margin:0;color:var(--sub)}
+.top-actions,.export-actions{justify-content:flex-start;flex-wrap:wrap}
+.top-actions{flex:0 0 auto;padding-bottom:3px}
+.privacy{margin:20px 0 0;padding:12px 14px;background:#e1efea;border-left:4px solid #41877b;color:#2e5650;border-radius:3px 8px 8px 3px;font-size:.89rem}
+.notice{min-height:24px;margin:9px 0;color:var(--accent);font-size:.9rem;font-weight:650}
+.notice.error{color:#8b281d}
+.workbench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,1fr);gap:20px;align-items:start}
+.edit-column,.review-column{display:grid;gap:16px;min-width:0}
+.panel{padding:20px;border:1px solid var(--edge);border-radius:14px;background:var(--paper);box-shadow:var(--shadow);min-width:0}
+.panel-head{margin-bottom:13px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:block;font-size:.86rem;font-weight:670;margin:0 0 10px}
+label.filter{min-width:110px;margin:0}
+input,select,textarea,button{font:inherit}
+input,select,textarea{display:block;width:100%;margin-top:4px;border:1px solid #aabdb7;background:#fcfefd;border-radius:7px;color:var(--ink);padding:8px 9px;min-width:0}
+textarea{resize:vertical;min-height:58px}
+button{border:1px solid #aabdb7;border-radius:8px;background:white;color:var(--ink);padding:7px 11px;font-size:.88rem;font-weight:740;cursor:pointer;min-height:40px}
+button:hover{border-color:#4d8177;background:#f0f7f4}
+button.primary{background:var(--accent);color:white;border-color:var(--accent)}
+button.primary:hover{background:#0a423d}
+button.secondary{background:#e2f1eb;border-color:#abcbbf;color:#194e45}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #aa5c09;outline-offset:2px}
+.chip{background:var(--light);color:#204f48;padding:4px 8px;border-radius:50px;font-size:.75rem;font-weight:770;text-transform:capitalize;white-space:nowrap}
+.chip.hot{background:var(--warm);color:var(--amber)}
+.records{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.record{display:grid;gap:3px;padding:9px 11px;border:1px solid #d3e0dc;border-radius:9px;background:#fafdfc}
+.record h3{font-size:1rem;line-height:1.35;margin:0;overflow-wrap:anywhere}
+.record p,.empty,.small{margin:0;color:var(--sub);font-size:.87rem;overflow-wrap:anywhere}
+.record-buttons{display:flex;gap:6px;margin-top:3px}
+.record-buttons button{padding:4px 8px;min-height:34px;font-size:.78rem}
+.record-buttons button:hover:last-child{color:#842d21;border-color:#b7786b;background:#fff7f5}
+.subform{margin-top:14px;padding-top:13px;border-top:1px solid #dae5e1}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}
+.metrics div{padding:8px;border-radius:8px;background:#e1efe9;min-width:0}
+.metrics dt{font-size:.75rem;color:#31554e;font-weight:700;overflow-wrap:anywhere}
+.metrics dd{margin:0;font-size:1.5rem;font-weight:760}
+#readiness-label{font-size:.94rem;font-weight:760;margin-bottom:4px}
+.checklist{padding-left:19px;margin:4px 0;color:var(--sub);font-size:.89rem}
+.preview textarea{margin:12px 0;font:13px/1.5 ui-monospace,monospace;background:#f3f8f5;color:#243c40}
+.footer{padding-block:22px;color:var(--sub);font-size:.83rem}
+.footer span{padding-inline:5px}
+.skip,.sr-only{position:absolute;left:-10000px}
+.skip:focus{top:4px;left:5px;color:#fff;background:#123d3b;padding:8px;z-index:10}
+[hidden]{display:none!important}
+@media(max-width:950px){.intro{align-items:start;flex-direction:column}.top-actions{margin-top:8px}}
+@media(max-width:700px){.container{width:calc(100% - 28px)}.workbench{grid-template-columns:minmax(0,1fr)}.intro{padding-top:26px}.panel{padding:15px}.top-actions,.export-actions{gap:7px}}
+@media(max-width:370px){.fields{grid-template-columns:1fr}.badge{display:none}}
+.savebar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;border:1px solid var(--edge);border-radius:8px;margin-top:9px;background:#fcfefd;color:var(--sub);font-size:.88rem}
+.savebar p{margin:0}
+#draft-state:not(:empty),#undo-state:not(:empty){margin-top:3px;color:var(--amber)}
+.save-actions,.replacement-actions{display:flex;flex-wrap:wrap;gap:7px}
+.replacement{padding:0;width:min(490px,calc(100% - 28px));border:1px solid var(--edge);border-radius:14px;background:var(--paper);color:var(--ink);box-shadow:0 18px 80px rgba(20,48,42,.4)}
+.replacement::backdrop{background:rgba(18,41,38,.56)}
+.replacement>div{padding:22px}
+.replacement h2{margin-bottom:12px}
+.replacement p{overflow-wrap:anywhere;margin-bottom:9px}
+.replacement-actions{margin-top:13px}
+#replacement-risk{padding:9px 11px;color:var(--amber);background:var(--warm);border-radius:6px}
+#replacement-file{margin:0 0 9px}
+#replacement-file summary{cursor:pointer;font-weight:650}
+#replacement-content{max-height:min(28vh,12rem);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;
+  padding:8px;border:1px solid var(--edge);border-radius:6px;font-size:.85rem;margin:.4rem 0 .6rem}
+@media(max-width:700px){.savebar{align-items:start;flex-direction:column}}
+</style>
+</head>
+<body>
+<a class="skip" href="#overview">Skip to brief</a>
+<header class="top">
+  <div class="container banner">
+    <div class="brand"><span class="mark" aria-hidden="true">S</span><span>ShiftBrief</span></div>
+    <span class="badge">Offline handoff board</span>
+  </div>
+</header>
+<main class="container">
+  <section class="intro" aria-labelledby="page-title">
+    <div>
+      <p class="eyebrow">Operations / shift change</p>
+      <h1 id="page-title">Ready for the next shift?</h1>
+      <p class="lead">Put the current situation, owners, and timeline in one place. Then pass on a short Markdown brief and a JSON file the next shift can reopen.</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="new-brief">New brief</button>
+      <button type="button" id="load-demo">Load rehearsal</button>
+      <button type="button" id="import-open">Import JSON</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+      <button class="primary" type="button" id="export-json">Export JSON</button>
+    </div>
+  </section>
+  <p class="privacy">Nothing is uploaded or saved automatically. Tabs do not sync. Refreshing or reopening starts blank; export JSON before you leave.</p>
+  <div class="savebar" aria-label="Backup and replacement status">
+    <div><p id="save-state"></p><p id="draft-state"></p><p id="undo-state"></p></div>
+    <div class="save-actions">
+      <button type="button" id="confirm-save" hidden>I verified the JSON copy</button>
+      <button type="button" id="confirm-source" hidden>I checked the retained JSON matches this brief</button>
+      <button type="button" id="undo-replacement" hidden>Restore previous brief</button>
+    </div>
+  </div>
+  <p class="notice" id="notice" role="status" aria-live="polite"></p>
+
+  <div class="workbench">
+    <div class="edit-column">
+      <section id="overview" class="panel" aria-labelledby="overview-title">
+        <div class="panel-head">
+          <div><p class="eyebrow">01 / Situation</p><h2 id="overview-title">Handoff overview</h2></div>
+          <span id="health-tag" class="chip" aria-hidden="true"></span>
+        </div>
+        <form id="overview-form">
+          <label>Handoff title<input name="title" maxlength="100" placeholder="e.g. Billing export delay"></label>
+          <div class="fields">
+            <label>Outgoing owner or shift<input name="outgoing" maxlength="80" placeholder="e.g. Evening shift"></label>
+            <label>Status<select name="health"><option value="investigating">Investigating</option><option value="monitoring">Monitoring</option><option value="stable">Stable</option></select></label>
+          </div>
+          <label>Current situation<textarea name="situation" rows="3" maxlength="2000" placeholder="What is known right now?"></textarea></label>
+          <label>What the next shift should watch<textarea name="watch" rows="3" maxlength="2000" placeholder="What signal, threshold, or event should they check?"></textarea></label>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="work-title">
+        <div class="panel-head"><div><p class="eyebrow">02 / Ownership</p><h2 id="work-title">Follow-ups</h2></div>
+          <label class="filter">Show<select id="task-filter"><option value="all">All</option><option value="pending">Outstanding</option><option value="done">Done</option></select></label>
+        </div>
+        <ol id="tasks" class="records"></ol>
+        <form id="task-form" class="subform">
+          <label>Follow-up task<input name="task" maxlength="180" required placeholder="e.g. Verify the next export arrives"></label>
+          <div class="fields">
+            <label>Responsible owner<input name="owner" maxlength="80" placeholder="A person or role"></label>
+            <label>Due date (optional)<input name="due" type="date" min="0001-01-01" max="9999-12-31"></label>
+          </div>
+          <div class="fields">
+            <label>Priority<select name="priority"><option value="normal">Normal</option><option value="urgent">Urgent</option><option value="low">Low</option></select></label>
+            <label>Follow-up status<select name="status"><option value="open">Open</option><option value="blocked">Blocked</option><option value="done">Done</option></select></label>
+          </div>
+          <button type="submit" class="secondary" id="task-submit">Add follow-up</button>
+          <button type="button" id="task-cancel" hidden>Cancel edit</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="events-title">
+        <div class="panel-head"><div><p class="eyebrow">03 / Context</p><h2 id="events-title">UTC timeline</h2></div></div>
+        <ol id="events" class="records"></ol>
+        <form id="event-form" class="subform">
+          <div class="fields">
+            <label>Event time (UTC)<input name="at" type="datetime-local" required step="60"></label>
+            <label>Event label<input name="label" maxlength="140" required placeholder="What happened?"></label>
+          </div>
+          <label>Event note (optional)<textarea name="note" rows="2" maxlength="1000" placeholder="Evidence or context to carry forward."></textarea></label>
+          <button type="submit" class="secondary" id="event-submit">Add event</button>
+          <button type="button" id="event-cancel" hidden>Cancel edit</button>
+        </form>
+      </section>
+    </div>
+
+    <aside class="review-column" aria-label="Review and export">
+      <section class="panel check-panel" aria-labelledby="check-title">
+        <p class="eyebrow">Release check</p>
+        <h2 id="check-title">Before you hand off</h2>
+        <dl class="metrics"><div><dt>Outstanding</dt><dd id="metric-pending">0</dd></div>
+          <div><dt>Blocked</dt><dd id="metric-blocked">0</dd></div>
+          <div><dt>Events</dt><dd id="metric-events">0</dd></div></dl>
+        <p id="readiness-label"></p>
+        <ul id="readiness" class="checklist"></ul>
+      </section>
+      <section class="panel preview" aria-labelledby="preview-title">
+        <div class="panel-head"><div><p class="eyebrow">Shareable draft</p><h2 id="preview-title">Markdown brief</h2></div></div>
+        <p class="small">This preview updates as you edit. Your team receives nothing until you share it.</p>
+        <label class="sr-only" for="markdown">Markdown preview</label>
+        <textarea id="markdown" readonly spellcheck="false" rows="13"></textarea>
+        <div class="export-actions"><button type="button" id="copy-md">Copy Markdown</button>
+          <button type="button" id="save-md" class="secondary">Download .md</button></div>
+      </section>
+    </aside>
+  </div>
+</main>
+<footer class="container footer">ShiftBrief v0.2.0rc3 <span>·</span> Offline, no accounts or network requests</footer>
+<dialog id="replacement" class="replacement" aria-labelledby="replacement-title" aria-describedby="replacement-summary replacement-risk">
+  <div>
+    <p class="eyebrow">Check before switching</p>
+    <h2 id="replacement-title">Review the next brief</h2>
+    <p id="replacement-summary"></p>
+    <p id="replacement-risk"></p>
+    <details id="replacement-file" hidden>
+      <summary>Inspect selected JSON contents</summary>
+      <p class="small">Read-only snapshotted brief from this file. Compare its contents, not its name or date.</p>
+      <pre id="replacement-content" tabindex="0" aria-label="Selected brief contents"></pre>
+    </details>
+    <p class="small">One previous brief and its open editors can be restored while this tab stays open. Nothing here is a disk backup.</p>
+    <div class="replacement-actions">
+      <button type="button" id="replacement-cancel" autofocus>Keep current brief</button>
+      <button type="button" class="primary" id="replacement-confirm">Replace brief</button>
+    </div>
+  </div>
+</dialog>
+<script type="module">
+const REHEARSAL = {"schema":"shiftbrief/v1","title":"Billing export delay","outgoing":"Quinn · evening shift","health":"monitoring","situation":"The daily billing export was delayed behind a retry queue. The backlog has drained in the rehearsal; verify that the next scheduled file reaches the finance drop.","watch":"Check the dashboard after the next export. If today's file is still absent after 15 minutes, check the export log and escalate to the revenue operations owner.","timeline":[{"at":"2025-09-04T17:48Z","label":"Rehearsal alert: export overdue","note":"The exercise dashboard reported that the daily file had not arrived."},{"at":"2025-09-04T18:06Z","label":"Retry queue drained","note":"No backlog remains. Delivery of the next file still needs a separate check."}],"followups":[{"task":"Confirm the next billing export lands","owner":"","priority":"urgent","status":"open","due":"2025-09-05"},{"task":"Record the alert and retry in the exercise log","owner":"Quinn","priority":"low","status":"done","due":""}]};
+const SCHEMA = 'shiftbrief/v1';
+const FILE_LIMIT = 2 * 1024 * 1024;
+const RECORD_LIMIT = 120;
+const FIELD_LIMITS = {
+  title: 100, outgoing: 80, situation: 2000, watch: 2000,
+  label: 140, note: 1000, task: 180, owner: 80,
+};
+const HEALTH = ['investigating', 'monitoring', 'stable'];
+const PRIORITY = ['urgent', 'normal', 'low'];
+const STATES = ['open', 'blocked', 'done'];
+
+class BriefError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'BriefError';
+  }
+}
+
+function emptyBrief() {
+  return {
+    schema: SCHEMA, title: '', outgoing: '', health: 'monitoring', situation: '', watch: '',
+    timeline: [], followups: [],
+  };
+}
+
+function objectOf(input, label, keys) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)
+      || Object.keys(input).length !== keys.length
+      || !keys.every(key => Object.hasOwn(input, key))) {
+    throw new BriefError(`${label} has fields that do not match the v1 format.`);
+  }
+}
+function field(input, key, label, required = false) {
+  const value = input[key];
+  if (typeof value !== 'string' || value.length > FIELD_LIMITS[key]
+      || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(value)
+      || (required && !value.trim())) {
+    throw new BriefError(`${label}: ${key} ${required ? 'is required and ' : ''}must be text up to ${FIELD_LIMITS[key]} characters.`);
+  }
+  return value.replace(/\r\n?/g, '\n').trim();
+}
+function choice(value, options, label) {
+  if (!options.includes(value)) throw new BriefError(`${label} must be ${options.join(', ')}.`);
+  return value;
+}
+function isDate(value) {
+  if (typeof value !== 'string' || value.length !== 10 || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value) || value.startsWith('0000')) {
+    return false;
+  }
+  const ms = Date.parse(value + 'T00:00:00Z');
+  return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === value;
+}
+function isUtc(value) {
+  return typeof value === 'string' && value.length === 17 && /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}Z$/.test(value)
+    && isDate(value.slice(0, 10)) && Number(value.slice(11, 13)) < 24 && Number(value.slice(14, 16)) < 60;
+}
+function arrayBelow(value, label) {
+  if (!Array.isArray(value) || value.length > RECORD_LIMIT) {
+    throw new BriefError(`${label} must be a list of at most ${RECORD_LIMIT} records.`);
+  }
+  return value;
+}
+
+function validate(data) {
+  objectOf(data, 'The brief', ['schema', 'title', 'outgoing', 'health', 'situation', 'watch', 'timeline', 'followups']);
+  if (data.schema !== SCHEMA) throw new BriefError('This file uses an unsupported ShiftBrief schema.');
+  const out = { schema: SCHEMA };
+  for (const key of ['title', 'outgoing', 'situation', 'watch']) out[key] = field(data, key, 'The brief');
+  out.health = choice(data.health, HEALTH, 'Health');
+  out.timeline = arrayBelow(data.timeline, 'Timeline').map((row, index) => {
+    const label = `Timeline item ${index + 1}`;
+    objectOf(row, label, ['at', 'label', 'note']);
+    if (!isUtc(row.at)) throw new BriefError(`${label}: expected a UTC time such as 2025-09-04T18:00Z.`);
+    return { at: row.at, label: field(row, 'label', label, true), note: field(row, 'note', label) };
+  });
+  out.followups = arrayBelow(data.followups, 'Follow-ups').map((row, index) => {
+    const label = `Follow-up ${index + 1}`;
+    objectOf(row, label, ['task', 'owner', 'priority', 'status', 'due']);
+    if (row.due !== '' && !isDate(row.due)) throw new BriefError(`${label}: expected a valid due date.`);
+    return {
+      task: field(row, 'task', label, true),
+      owner: field(row, 'owner', label),
+      priority: choice(row.priority, PRIORITY, label + ' priority'),
+      status: choice(row.status, STATES, label + ' status'),
+      due: row.due,
+    };
+  });
+  return out;
+}
+
+function importBrief(raw) {
+  let value;
+  if (typeof raw !== 'string' || new TextEncoder().encode(raw).length > FILE_LIMIT) {
+    throw new BriefError('Choose a JSON file no larger than 2 MiB.');
+  }
+  try { value = JSON.parse(raw.replace(/^\uFEFF/, '')); }
+  catch { throw new BriefError('The file is not valid JSON. Your current brief was not changed.'); }
+  return validate(value);
+}
+function exportBrief(value) {
+  return JSON.stringify(validate(value), null, 2) + '\n';
+}
+
+// A download request cannot reveal whether the browser kept the file.
+function backupBaseline(value, importedUnverified = false) {
+  return { baseline: exportBrief(value), requested: null, importedUnverified };
+}
+function requestBackup(state, value) {
+  return { ...state, requested: exportBrief(value) };
+}
+function backupStatus(state, value, hasDrafts = false) {
+  const serialized = exportBrief(value);
+  const changed = state.baseline !== serialized;
+  const matchesRequest = state.requested !== null && state.requested === serialized;
+  return {
+    changed, matchesRequest, hasDrafts, importedUnverified: state.importedUnverified,
+    canConfirm: matchesRequest && !hasDrafts,
+    canConfirmImported: state.importedUnverified && !changed && !hasDrafts,
+    hasRisk: changed || hasDrafts,
+  };
+}
+function confirmBackup(state, value, hasDrafts = false) {
+  if (!backupStatus(state, value, hasDrafts).canConfirm) {
+    throw new BriefError('The current brief does not match the requested JSON copy. Export it again.');
+  }
+  return backupBaseline(value);
+}
+
+// A human can attest an unchanged source file, but import itself cannot.
+function confirmImportedCopy(state, value, hasDrafts = false) {
+  if (!backupStatus(state, value, hasDrafts).canConfirmImported) {
+    throw new BriefError('Only the unchanged imported brief can use the source file as its copy. Export the current JSON instead.');
+  }
+  return backupBaseline(value);
+}
+
+function readiness(value) {
+  const b = validate(value);
+  const missing = [];
+  if (!b.title) missing.push('Name the handoff.');
+  if (!b.outgoing) missing.push('Name the outgoing owner or shift.');
+  if (!b.situation) missing.push('Describe the current situation.');
+  if (!b.watch) missing.push('Tell the incoming shift what to watch.');
+  if (!b.timeline.length) missing.push('Add a timestamped event.');
+  const pending = b.followups.filter(row => row.status !== 'done');
+  const unowned = pending.filter(row => !row.owner).length;
+  if (unowned) missing.push(`Assign an owner to ${unowned} outstanding item${unowned > 1 ? 's' : ''}.`);
+  return {
+    missing, unowned, pending: pending.length,
+    blocked: pending.filter(row => row.status === 'blocked').length,
+    events: b.timeline.length,
+  };
+}
+
+// Do not turn pasted free text into Markdown headings, links, raw HTML or
+// blockquotes. Export remains visible plain text rather than active markup.
+function md(value) {
+  return value.replace(/[\\`*_{}\[\]#+.!|~():-]/g, c => '\\' + c)
+    .replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
+}
+function inline(value) {
+  return md(value.replace(/\s*\n\s*/g, ' '));
+}
+function lines(value) {
+  return value ? value.split('\n').map(line => inline(line.trim())).join('\n\n') : '_Not specified._';
+}
+
+function markdown(value) {
+  const b = validate(value);
+  const summary = readiness(b);
+  const result = [
+    '# ' + (b.title ? inline(b.title) : 'Untitled handoff'), '',
+    `**Status:** ${b.health}  `, '**Outgoing:** ' + (b.outgoing ? inline(b.outgoing) : '_Not specified._'), '',
+    '## Current situation', '', lines(b.situation), '',
+    '## What the next shift should watch', '', lines(b.watch), '',
+    '## Outstanding follow-ups', '',
+  ];
+  const ordered = b.followups.filter(row => row.status !== 'done')
+    .sort((a, b) => PRIORITY.indexOf(a.priority) - PRIORITY.indexOf(b.priority));
+  for (const row of ordered) {
+    result.push(`- **${row.priority.toUpperCase()} · ${row.status}** ${inline(row.task)} | Owner: ${row.owner ? inline(row.owner) : 'UNASSIGNED'}${row.due ? ' | Due: ' + row.due : ''}`);
+  }
+  if (!ordered.length) result.push('_No outstanding follow-ups._');
+  result.push('', '## Timeline (UTC)', '');
+  const events = [...b.timeline].sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : 0);
+  for (const row of events) {
+    result.push(`- \`${row.at}\` ${inline(row.label)}${row.note ? ' — ' + inline(row.note) : ''}`);
+  }
+  if (!events.length) result.push('_No timeline events._');
+  const done = b.followups.filter(row => row.status === 'done');
+  if (done.length) {
+    result.push('', '## Completed follow-ups', '', ...done.map(r => `- ${inline(r.task)}${r.owner ? ' (' + inline(r.owner) + ')' : ''}`));
+  }
+  if (summary.missing.length) result.push('', '## Check before handing off', '', ...summary.missing.map(m => '- ' + m));
+  return result.join('\n') + '\n';
+}
+
+export { SCHEMA, FILE_LIMIT, FIELD_LIMITS, RECORD_LIMIT, HEALTH, PRIORITY, STATES,
+         BriefError, emptyBrief, validate, importBrief, exportBrief, readiness, markdown,
+         backupBaseline, requestBackup, backupStatus, confirmBackup, confirmImportedCopy };
+
+// Included after model.mjs in the generated, offline HTML.
+let board = emptyBrief();
+let backup = backupBaseline(board);
+let previous = null;
+let proposal = null;
+let importTicket = 0;
+let previewTrigger = null;
+let overviewInvalid = false;
+let editingTask = -1;
+let editingEvent = -1;
+const byId = id => document.getElementById(id);
+const overview = byId('overview-form');
+const taskForm = byId('task-form');
+const eventForm = byId('event-form');
+const notice = byId('notice');
+const markdownField = byId('markdown');
+const importInput = byId('import-file');
+const replacement = byId('replacement');
+const replacementFile = byId('replacement-file');
+const replacementContent = byId('replacement-content');
+const overviewFields = ['title', 'outgoing', 'health', 'situation', 'watch'];
+const taskFields = ['task', 'owner', 'priority', 'status', 'due'];
+const eventFields = ['at', 'label', 'note'];
+
+function say(text, bad = false) {
+  notice.textContent = text;
+  notice.classList.toggle('error', bad);
+  if (bad && notice.getBoundingClientRect().bottom < 0) notice.scrollIntoView({ block: 'nearest' });
+}
+function report(error) {
+  say(error instanceof BriefError ? error.message : 'That operation did not complete. The brief is unchanged.', true);
+}
+function get(form, name) { return form.elements.namedItem(name).value; }
+function set(form, name, value) { form.elements.namedItem(name).value = value; }
+function node(tag, content, className) {
+  const result = document.createElement(tag);
+  if (content !== undefined) result.textContent = content;
+  if (className !== undefined) result.className = className;
+  return result;
+}
+function updateOverview() {
+  for (const key of overviewFields) set(overview, key, board[key]);
+}
+function updateReview() {
+  const check = readiness(board);
+  byId('metric-pending').textContent = String(check.pending);
+  byId('metric-blocked').textContent = String(check.blocked);
+  byId('metric-events').textContent = String(check.events);
+  byId('readiness-label').textContent = check.missing.length
+    ? `${check.missing.length} item${check.missing.length === 1 ? '' : 's'} to review`
+    : 'Required handoff details are present.';
+  byId('readiness').replaceChildren(...check.missing.map(item => node('li', item)));
+  const tag = byId('health-tag');
+  tag.textContent = board.health;
+  tag.classList.toggle('hot', board.health === 'investigating');
+  markdownField.value = markdown(board);
+}
+function control(label, detail, callback) {
+  const button = node('button', label);
+  button.type = 'button';
+  button.setAttribute('aria-label', label + ' ' + detail);
+  button.addEventListener('click', callback);
+  return button;
+}
+function editTask(index) {
+  if (taskDraft() && !window.confirm('Discard the current follow-up edit?')) return;
+  editingTask = index;
+  for (const key of taskFields) set(taskForm, key, board.followups[index][key]);
+  byId('task-submit').textContent = 'Save follow-up';
+  byId('task-cancel').hidden = false;
+  updateSafety();
+  taskForm.elements.namedItem('task').focus();
+}
+function editEvent(index) {
+  if (eventDraft() && !window.confirm('Discard the current timeline edit?')) return;
+  editingEvent = index;
+  const row = board.timeline[index];
+  set(eventForm, 'at', row.at.slice(0, -1));
+  set(eventForm, 'label', row.label);
+  set(eventForm, 'note', row.note);
+  byId('event-submit').textContent = 'Save event';
+  byId('event-cancel').hidden = false;
+  updateSafety();
+  eventForm.elements.namedItem('label').focus();
+}
+function taskDraft() {
+  return editingTask !== -1 || Boolean(get(taskForm, 'task').trim() || get(taskForm, 'owner').trim()
+    || get(taskForm, 'due') || get(taskForm, 'priority') !== 'normal' || get(taskForm, 'status') !== 'open');
+}
+function eventDraft() {
+  return editingEvent !== -1 || Boolean(get(eventForm, 'at') || get(eventForm, 'label').trim()
+    || get(eventForm, 'note').trim());
+}
+function resetTask() {
+  editingTask = -1;
+  taskForm.reset();
+  byId('task-submit').textContent = 'Add follow-up';
+  byId('task-cancel').hidden = true;
+}
+function resetEvent() {
+  editingEvent = -1;
+  eventForm.reset();
+  byId('event-submit').textContent = 'Add event';
+  byId('event-cancel').hidden = true;
+}
+function changeArray(field, entries) {
+  board = validate({ ...board, [field]: entries });
+  render();
+}
+function renderTasks() {
+  const filter = byId('task-filter').value;
+  const output = board.followups.map((row, index) => ({ row, index }))
+    .filter(({ row }) => filter === 'all' || (filter === 'done' ? row.status === 'done' : row.status !== 'done'))
+    .sort((a, b) => Number(a.row.status === 'done') - Number(b.row.status === 'done')
+                  || PRIORITY.indexOf(a.row.priority) - PRIORITY.indexOf(b.row.priority))
+    .map(({ row, index }) => {
+      const item = node('li', undefined, 'record');
+      item.append(node('h3', row.task), node('p',
+        `${row.priority.toUpperCase()} · ${row.status} · ${row.owner || 'Unassigned'}${row.due ? ' · Due ' + row.due : ''}`));
+      const actions = node('div', undefined, 'record-buttons');
+      actions.append(control('Edit', row.task, () => editTask(index)),
+        control('Remove', row.task, () => {
+          if (taskDraft()) { say('Save or cancel the current follow-up before removing another.', true); return; }
+          if (!window.confirm('Remove this follow-up from the brief?')) return;
+          changeArray('followups', board.followups.filter((_, i) => i !== index));
+          taskForm.elements.namedItem('task').focus();
+          say('Follow-up removed.');
+        }));
+      item.append(actions);
+      return item;
+    });
+  byId('tasks').replaceChildren(...(output.length ? output : [node('li', 'No follow-ups in this view.', 'empty')]));
+}
+function renderEvents() {
+  const output = board.timeline.map((row, index) => ({ row, index }))
+    .sort((a, b) => a.row.at < b.row.at ? -1 : a.row.at > b.row.at ? 1 : 0)
+    .map(({ row, index }) => {
+      const item = node('li', undefined, 'record');
+      item.append(node('p', row.at.replace('T', ' ').replace('Z', ' UTC')), node('h3', row.label));
+      if (row.note) item.append(node('p', row.note));
+      const actions = node('div', undefined, 'record-buttons');
+      actions.append(control('Edit', row.label, () => editEvent(index)),
+        control('Remove', row.label, () => {
+          if (eventDraft()) { say('Save or cancel the current timeline edit before removing another.', true); return; }
+          if (!window.confirm('Remove this event from the timeline?')) return;
+          changeArray('timeline', board.timeline.filter((_, i) => i !== index));
+          eventForm.elements.namedItem('label').focus();
+          say('Timeline event removed.');
+        }));
+      item.append(actions);
+      return item;
+    });
+  byId('events').replaceChildren(...(output.length ? output : [node('li', 'No timeline events yet.', 'empty')]));
+}
+function draftLabels() {
+  const labels = [];
+  if (overviewInvalid) labels.push('an incomplete overview edit');
+  if (taskDraft()) labels.push('a follow-up draft');
+  if (eventDraft()) labels.push('a timeline draft');
+  return labels;
+}
+function updateSafety() {
+  const drafts = draftLabels();
+  const state = backupStatus(backup, board, drafts.length > 0);
+  byId('save-state').textContent = state.matchesRequest && (state.changed || state.importedUnverified)
+    ? 'Download requested; this JSON copy is not yet verified as saved.'
+    : state.changed ? 'Current board has unverified changes.'
+    : state.importedUnverified ? 'Imported snapshot only. Compare a retained copy with this brief, or export JSON before closing.'
+    : 'No changes beyond the loaded or verified copy.';
+  byId('draft-state').textContent = drafts.length
+    ? 'Not included in a JSON export yet: ' + drafts.join(', ') + '.' : '';
+  byId('undo-state').textContent = previous?.hasRisk
+    ? 'The previous brief holds unverified work in this tab. Restore it before closing if you need it.' : '';
+  byId('confirm-save').hidden = !state.canConfirm;
+  byId('confirm-source').hidden = !state.canConfirmImported || state.matchesRequest;
+  byId('undo-replacement').hidden = previous === null;
+  byId('task-cancel').hidden = !taskDraft();
+  byId('task-cancel').textContent = editingTask === -1 ? 'Clear follow-up draft' : 'Cancel follow-up edit';
+  byId('event-cancel').hidden = !eventDraft();
+  byId('event-cancel').textContent = editingEvent === -1 ? 'Clear timeline draft' : 'Cancel timeline edit';
+}
+function render() {
+  renderTasks();
+  renderEvents();
+  updateReview();
+  updateSafety();
+}
+function capture() {
+  const raw = (form, names) => Object.fromEntries(names.map(key => [key, get(form, key)]));
+  return {
+    board: structuredClone(board), backup: { ...backup }, editingTask, editingEvent,
+    overviewInvalid, overview: raw(overview, overviewFields),
+    task: raw(taskForm, taskFields), event: raw(eventForm, eventFields),
+    filter: byId('task-filter').value,
+    hasRisk: backupStatus(backup, board, draftLabels().length > 0).hasRisk,
+  };
+}
+function restore(snapshot) {
+  board = snapshot.board;
+  backup = snapshot.backup;
+  overviewInvalid = snapshot.overviewInvalid;
+  resetTask();
+  resetEvent();
+  editingTask = snapshot.editingTask;
+  editingEvent = snapshot.editingEvent;
+  for (const [key, value] of Object.entries(snapshot.overview)) set(overview, key, value);
+  for (const [key, value] of Object.entries(snapshot.task)) set(taskForm, key, value);
+  for (const [key, value] of Object.entries(snapshot.event)) set(eventForm, key, value);
+  byId('task-submit').textContent = editingTask === -1 ? 'Add follow-up' : 'Save follow-up';
+  byId('event-submit').textContent = editingEvent === -1 ? 'Add event' : 'Save event';
+  byId('task-filter').value = snapshot.filter;
+}
+function stage(next, source, restoreFrom = null, trigger = document.activeElement, fromFile = false) {
+  const data = validate(next);
+  proposal = { data, source, restoreFrom, fromFile };
+  previewTrigger = trigger;
+  replacementFile.open = false;
+  replacementFile.hidden = !fromFile;
+  replacementContent.textContent = fromFile ? exportBrief(data) : '';
+  const nextReady = readiness(data);
+  const title = data.title || 'Untitled brief';
+  const current = board.title || 'Untitled brief';
+  const outgoing = brief => fromFile ? ' · Outgoing: ' + (brief.outgoing || 'not specified') : '';
+  byId('replacement-summary').textContent =
+    `${source}: “${title}”${outgoing(data)} · ${nextReady.pending} outstanding follow-up(s), ${nextReady.events} timeline event(s). Current: “${current}”${outgoing(board)}.`;
+  const drafts = draftLabels();
+  const flags = [];
+  if (fromFile && exportBrief(board) !== exportBrief(emptyBrief())) {
+    const changed = [];
+    if (overviewFields.some(key => board[key] !== data[key])) changed.push('overview');
+    if (JSON.stringify(board.followups) !== JSON.stringify(data.followups)) changed.push('follow-ups');
+    if (JSON.stringify(board.timeline) !== JSON.stringify(data.timeline)) changed.push('timeline');
+    if (changed.length) flags.push('This JSON differs from the current brief. ShiftBrief cannot tell which copy is newer. Changed sections: ' + changed.join(', ') + '.');
+  }
+  if (backupStatus(backup, board).changed) flags.push('The current board has unverified changes.');
+  if (backup.importedUnverified) flags.push('The current imported snapshot has no checked retained copy. Keep it and export JSON if you need to preserve it.');
+  if (drafts.length) flags.push('The current board has ' + drafts.join(', ') + '.');
+  if (previous && !restoreFrom) flags.push('Replacing again will discard the older recovery copy.');
+  byId('replacement-risk').textContent = flags.join(' ') || 'The current brief stays as-is until you confirm.';
+  byId('replacement-confirm').textContent = restoreFrom ? 'Restore this brief' : 'Replace brief';
+  if (!replacement.open) replacement.showModal();
+  byId('replacement-cancel').focus();
+}
+function closePreview() {
+  const trigger = previewTrigger;
+  proposal = null;
+  previewTrigger = null;
+  replacementFile.open = false;
+  replacementContent.textContent = '';
+  replacementFile.hidden = true;
+  replacement.close();
+  if (trigger?.isConnected && !trigger.hidden) trigger.focus();
+}
+function keepCurrent() {
+  closePreview();
+  say('Current brief kept.');
+}
+function applyReplacement() {
+  if (!proposal) return;
+  const { data, source, restoreFrom, fromFile } = proposal;
+  const former = capture();
+  closePreview();
+  if (restoreFrom) {
+    restore(restoreFrom);
+  } else {
+    board = data;
+    backup = backupBaseline(data, fromFile && exportBrief(data) !== exportBrief(emptyBrief()));
+    overviewInvalid = false;
+    resetTask();
+    resetEvent();
+    byId('task-filter').value = 'all';
+    updateOverview();
+  }
+  previous = former;
+  render();
+  say(restoreFrom ? 'Previous brief and its editor drafts restored.' : source + ' opened. Previous brief can be restored in this tab.');
+}
+replacement.addEventListener('cancel', event => {
+  event.preventDefault();
+  keepCurrent();
+});
+byId('replacement-cancel').addEventListener('click', keepCurrent);
+byId('replacement-confirm').addEventListener('click', applyReplacement);
+
+function overviewValue() {
+  const next = { ...board };
+  for (const key of overviewFields) next[key] = get(overview, key);
+  return validate(next);
+}
+function canExport() {
+  try { board = overviewValue(); overviewInvalid = false; }
+  catch (error) { overviewInvalid = true; updateSafety(); report(error); return false; }
+  if (taskDraft() || eventDraft()) {
+    say('Save or cancel the unfinished follow-up or timeline edit before exporting.', true);
+    return false;
+  }
+  return true;
+}
+function download(text, ext, mime) {
+  const slug = board.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'shiftbrief';
+  const url = URL.createObjectURL(new Blob([text], { type: mime }));
+  const anchor = node('a');
+  anchor.href = url;
+  anchor.download = slug + '.' + ext;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+overview.addEventListener('submit', event => event.preventDefault());
+overview.addEventListener('input', () => {
+  try {
+    board = overviewValue();
+    overviewInvalid = false;
+    updateReview();
+  } catch (error) { overviewInvalid = true; report(error); }
+  updateSafety();
+});
+taskForm.addEventListener('input', updateSafety);
+eventForm.addEventListener('input', updateSafety);
+taskForm.addEventListener('submit', event => {
+  event.preventDefault();
+  try {
+    const row = Object.fromEntries(taskFields.map(key => [key, get(taskForm, key)]));
+    const tasks = [...board.followups];
+    if (editingTask === -1) tasks.push(row);
+    else tasks[editingTask] = row;
+    changeArray('followups', tasks);
+    resetTask();
+    byId('task-filter').value = 'all';
+    renderTasks();
+    updateSafety();
+    taskForm.elements.namedItem('task').focus();
+    say('Follow-up saved to the brief.');
+  } catch (error) { report(error); }
+});
+eventForm.addEventListener('submit', event => {
+  event.preventDefault();
+  try {
+    const row = { at: get(eventForm, 'at') + 'Z', label: get(eventForm, 'label'), note: get(eventForm, 'note') };
+    const events = [...board.timeline];
+    if (editingEvent === -1) events.push(row);
+    else events[editingEvent] = row;
+    changeArray('timeline', events);
+    resetEvent();
+    updateSafety();
+    eventForm.elements.namedItem('at').focus();
+    say('Timeline event saved to the brief.');
+  } catch (error) { report(error); }
+});
+byId('task-cancel').addEventListener('click', () => {
+  resetTask(); updateSafety(); taskForm.elements.namedItem('task').focus(); say('Follow-up draft cleared.');
+});
+byId('event-cancel').addEventListener('click', () => {
+  resetEvent(); updateSafety(); eventForm.elements.namedItem('at').focus(); say('Timeline draft cleared.');
+});
+byId('task-filter').addEventListener('change', renderTasks);
+byId('load-demo').addEventListener('click', () => {
+  importTicket++;
+  stage(REHEARSAL, 'Rehearsal');
+});
+byId('new-brief').addEventListener('click', () => {
+  importTicket++;
+  stage(emptyBrief(), 'New blank brief');
+});
+byId('undo-replacement').addEventListener('click', () => {
+  importTicket++;
+  if (previous) stage(previous.board, 'Restore point', previous);
+});
+byId('import-open').addEventListener('click', () => { importTicket++; importInput.click(); });
+importInput.addEventListener('change', async () => {
+  const ticket = ++importTicket;
+  const file = importInput.files?.[0];
+  importInput.value = '';
+  if (!file) return;
+  try {
+    if (file.size > FILE_LIMIT) throw new BriefError('Choose a JSON file no larger than 2 MiB.');
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+    if (ticket === importTicket) stage(importBrief(text), 'JSON file ' + file.name, null, byId('import-open'), true);
+  } catch (error) {
+    if (ticket === importTicket) report(error);
+  }
+});
+byId('export-json').addEventListener('click', () => {
+  if (!canExport()) return;
+  download(exportBrief(board), 'json', 'application/json');
+  backup = requestBackup(backup, board);
+  updateSafety();
+  say('JSON download requested. Open the downloaded file and check that its contents match the current brief before marking it saved.');
+});
+byId('confirm-save').addEventListener('click', () => {
+  try {
+    backup = confirmBackup(backup, board, draftLabels().length > 0);
+    updateSafety();
+    say('Current JSON copy marked verified by you. ShiftBrief does not monitor the file.');
+  } catch (error) { report(error); }
+});
+byId('confirm-source').addEventListener('click', () => {
+  try {
+    backup = confirmImportedCopy(backup, board, draftLabels().length > 0);
+    updateSafety();
+    say('Matching retained JSON marked verified by you. ShiftBrief does not monitor the file.');
+  } catch (error) { report(error); }
+});
+byId('save-md').addEventListener('click', () => {
+  if (!canExport()) return;
+  download(markdown(board), 'md', 'text/markdown');
+  say('Markdown download requested.');
+});
+byId('copy-md').addEventListener('click', async () => {
+  if (!canExport()) return;
+  try {
+    await navigator.clipboard.writeText(markdown(board));
+    say('Markdown copied.');
+  } catch {
+    markdownField.focus();
+    markdownField.select();
+    say('Preview selected. Use your usual copy shortcut or download the Markdown file.');
+  }
+});
+window.addEventListener('beforeunload', event => {
+  const current = backupStatus(backup, board, draftLabels().length > 0);
+  if (current.hasRisk || current.importedUnverified || previous?.hasRisk) {
+    event.preventDefault();
+    event.returnValue = '';
+  }
+});
+updateOverview();
+render();
+
+</script>
+</body>
+</html>

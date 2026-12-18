@@ -1,0 +1,14 @@
+{
+  "name": "shiftbrief",
+  "version": "0.2.0rc3",
+  "private": true,
+  "license": "MIT",
+  "description": "A portable, offline shift handoff board for timeline, follow-ups and next-shift notes.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/core.test.mjs",
+    "test:browser": "node --test tests/browser.test.mjs"
+  }
+}
