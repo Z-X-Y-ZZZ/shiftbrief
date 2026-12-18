@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="color-scheme" content="light">
+  <title>ShiftBrief · Offline handoff board</title>
+  <style>/*__STYLES__*/</style>
+</head>
+<body>
+<a class="skip" href="#overview">Skip to brief</a>
+<header class="top">
+  <div class="container banner">
+    <div class="brand"><span class="mark" aria-hidden="true">S</span><span>ShiftBrief</span></div>
+    <span class="badge">Offline handoff board</span>
+  </div>
+</header>
+<main class="container">
+  <section class="intro" aria-labelledby="page-title">
+    <div>
+      <p class="eyebrow">Operations / shift change</p>
+      <h1 id="page-title">Ready for the next shift?</h1>
+      <p class="lead">Put the current situation, owners, and timeline in one place. Then pass on a short Markdown brief and a JSON file the next shift can reopen.</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" id="new-brief">New brief</button>
+      <button type="button" id="load-demo">Load rehearsal</button>
+      <button type="button" id="import-open">Import JSON</button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+      <button class="primary" type="button" id="export-json">Export JSON</button>
+    </div>
+  </section>
+  <p class="privacy">Nothing is uploaded or saved automatically. Tabs do not sync. Refreshing or reopening starts blank; export JSON before you leave.</p>
+  <div class="savebar" aria-label="Backup and replacement status">
+    <div><p id="save-state"></p><p id="draft-state"></p><p id="undo-state"></p></div>
+    <div class="save-actions">
+      <button type="button" id="confirm-save" hidden>I verified the JSON copy</button>
+      <button type="button" id="confirm-source" hidden>I checked the retained JSON matches this brief</button>
+      <button type="button" id="undo-replacement" hidden>Restore previous brief</button>
+    </div>
+  </div>
+  <p class="notice" id="notice" role="status" aria-live="polite"></p>
+
+  <div class="workbench">
+    <div class="edit-column">
+      <section id="overview" class="panel" aria-labelledby="overview-title">
+        <div class="panel-head">
+          <div><p class="eyebrow">01 / Situation</p><h2 id="overview-title">Handoff overview</h2></div>
+          <span id="health-tag" class="chip" aria-hidden="true"></span>
+        </div>
+        <form id="overview-form">
+          <label>Handoff title<input name="title" maxlength="100" placeholder="e.g. Billing export delay"></label>
+          <div class="fields">
+            <label>Outgoing owner or shift<input name="outgoing" maxlength="80" placeholder="e.g. Evening shift"></label>
+            <label>Status<select name="health"><option value="investigating">Investigating</option><option value="monitoring">Monitoring</option><option value="stable">Stable</option></select></label>
+          </div>
+          <label>Current situation<textarea name="situation" rows="3" maxlength="2000" placeholder="What is known right now?"></textarea></label>
+          <label>What the next shift should watch<textarea name="watch" rows="3" maxlength="2000" placeholder="What signal, threshold, or event should they check?"></textarea></label>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="work-title">
+        <div class="panel-head"><div><p class="eyebrow">02 / Ownership</p><h2 id="work-title">Follow-ups</h2></div>
+          <label class="filter">Show<select id="task-filter"><option value="all">All</option><option value="pending">Outstanding</option><option value="done">Done</option></select></label>
+        </div>
+        <ol id="tasks" class="records"></ol>
+        <form id="task-form" class="subform">
+          <label>Follow-up task<input name="task" maxlength="180" required placeholder="e.g. Verify the next export arrives"></label>
+          <div class="fields">
+            <label>Responsible owner<input name="owner" maxlength="80" placeholder="A person or role"></label>
+            <label>Due date (optional)<input name="due" type="date" min="0001-01-01" max="9999-12-31"></label>
+          </div>
+          <div class="fields">
+            <label>Priority<select name="priority"><option value="normal">Normal</option><option value="urgent">Urgent</option><option value="low">Low</option></select></label>
+            <label>Follow-up status<select name="status"><option value="open">Open</option><option value="blocked">Blocked</option><option value="done">Done</option></select></label>
+          </div>
+          <button type="submit" class="secondary" id="task-submit">Add follow-up</button>
+          <button type="button" id="task-cancel" hidden>Cancel edit</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="events-title">
+        <div class="panel-head"><div><p class="eyebrow">03 / Context</p><h2 id="events-title">UTC timeline</h2></div></div>
+        <ol id="events" class="records"></ol>
+        <form id="event-form" class="subform">
+          <div class="fields">
+            <label>Event time (UTC)<input name="at" type="datetime-local" required step="60"></label>
+            <label>Event label<input name="label" maxlength="140" required placeholder="What happened?"></label>
+          </div>
+          <label>Event note (optional)<textarea name="note" rows="2" maxlength="1000" placeholder="Evidence or context to carry forward."></textarea></label>
+          <button type="submit" class="secondary" id="event-submit">Add event</button>
+          <button type="button" id="event-cancel" hidden>Cancel edit</button>
+        </form>
+      </section>
+    </div>
+
+    <aside class="review-column" aria-label="Review and export">
+      <section class="panel check-panel" aria-labelledby="check-title">
+        <p class="eyebrow">Release check</p>
+        <h2 id="check-title">Before you hand off</h2>
+        <dl class="metrics"><div><dt>Outstanding</dt><dd id="metric-pending">0</dd></div>
+          <div><dt>Blocked</dt><dd id="metric-blocked">0</dd></div>
+          <div><dt>Events</dt><dd id="metric-events">0</dd></div></dl>
+        <p id="readiness-label"></p>
+        <ul id="readiness" class="checklist"></ul>
+      </section>
+      <section class="panel preview" aria-labelledby="preview-title">
+        <div class="panel-head"><div><p class="eyebrow">Shareable draft</p><h2 id="preview-title">Markdown brief</h2></div></div>
+        <p class="small">This preview updates as you edit. Your team receives nothing until you share it.</p>
+        <label class="sr-only" for="markdown">Markdown preview</label>
+        <textarea id="markdown" readonly spellcheck="false" rows="13"></textarea>
+        <div class="export-actions"><button type="button" id="copy-md">Copy Markdown</button>
+          <button type="button" id="save-md" class="secondary">Download .md</button></div>
+      </section>
+    </aside>
+  </div>
+</main>
+<footer class="container footer">ShiftBrief v0.2.0rc3 <span>·</span> Offline, no accounts or network requests</footer>
+<dialog id="replacement" class="replacement" aria-labelledby="replacement-title" aria-describedby="replacement-summary replacement-risk">
+  <div>
+    <p class="eyebrow">Check before switching</p>
+    <h2 id="replacement-title">Review the next brief</h2>
+    <p id="replacement-summary"></p>
+    <p id="replacement-risk"></p>
+    <details id="replacement-file" hidden>
+      <summary>Inspect selected JSON contents</summary>
+      <p class="small">Read-only snapshotted brief from this file. Compare its contents, not its name or date.</p>
+      <pre id="replacement-content" tabindex="0" aria-label="Selected brief contents"></pre>
+    </details>
+    <p class="small">One previous brief and its open editors can be restored while this tab stays open. Nothing here is a disk backup.</p>
+    <div class="replacement-actions">
+      <button type="button" id="replacement-cancel" autofocus>Keep current brief</button>
+      <button type="button" class="primary" id="replacement-confirm">Replace brief</button>
+    </div>
+  </div>
+</dialog>
+<script type="module">
+/*__APP__*/
+</script>
+</body>
+</html>
