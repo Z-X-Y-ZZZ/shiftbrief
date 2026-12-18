@@ -1,0 +1,18 @@
+{
+  "schema": "shiftbrief/v1",
+  "title": "Water Gallery",
+  "outgoing": "Night Dispatch",
+  "situation": "Valve pressure stable.",
+  "watch": "Confirm at the top of the hour.",
+  "health": "monitoring",
+  "timeline": [],
+  "followups": [
+    {
+      "task": "Verify north valve",
+      "owner": "Blake",
+      "priority": "normal",
+      "status": "open",
+      "due": ""
+    }
+  ]
+}
