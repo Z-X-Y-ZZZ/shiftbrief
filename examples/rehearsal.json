@@ -1,0 +1,36 @@
+{
+  "schema": "shiftbrief/v1",
+  "title": "Billing export delay",
+  "outgoing": "Quinn · evening shift",
+  "health": "monitoring",
+  "situation": "The daily billing export was delayed behind a retry queue. The backlog has drained in the rehearsal; verify that the next scheduled file reaches the finance drop.",
+  "watch": "Check the dashboard after the next export. If today's file is still absent after 15 minutes, check the export log and escalate to the revenue operations owner.",
+  "timeline": [
+    {
+      "at": "2025-09-04T17:48Z",
+      "label": "Rehearsal alert: export overdue",
+      "note": "The exercise dashboard reported that the daily file had not arrived."
+    },
+    {
+      "at": "2025-09-04T18:06Z",
+      "label": "Retry queue drained",
+      "note": "No backlog remains. Delivery of the next file still needs a separate check."
+    }
+  ],
+  "followups": [
+    {
+      "task": "Confirm the next billing export lands",
+      "owner": "",
+      "priority": "urgent",
+      "status": "open",
+      "due": "2025-09-05"
+    },
+    {
+      "task": "Record the alert and retry in the exercise log",
+      "owner": "Quinn",
+      "priority": "low",
+      "status": "done",
+      "due": ""
+    }
+  ]
+}
